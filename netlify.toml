@@ -1,0 +1,13 @@
+# The demo site. It serves dashboard/index.html as-is: a single static page,
+# no build step. The two Supabase constants in that file are empty, so the
+# page runs in demo mode on simulated data and talks to no backend at all.
+[build]
+  publish  = "dashboard"
+  command  = ""
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options        = "SAMEORIGIN"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy        = "strict-origin-when-cross-origin"
