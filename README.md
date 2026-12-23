@@ -72,41 +72,42 @@ It runs the same colour language as the web dashboard, updates itself over the a
 
 ## Architecture
 
+One node per battery, three of them — shown here in detail:
+
 ```mermaid
 flowchart LR
-    subgraph Trucks["On the batteries"]
-        N1["ESP32 node<br/>Stacker 1 · 36 V"]
-        N2["ESP32 node<br/>Stacker 2 · 36 V"]
-        N3["ESP32 node<br/>Order Picker 3 · 24 V"]
-    end
-
-    subgraph Node["Each node"]
-        DIV["Divider + RC filter"] --> ADC["ADS1115<br/>16-bit I2C ADC"]
-        CLAMP["HSTS30 Hall clamp"] --> ADC
+    subgraph Pack["On the battery · ×3"]
+        DIV["Resistive divider<br/>+ RC filter"]
+        CLAMP["HSTS30 Hall clamp<br/>split-core, 500 A"]
+        ADC["ADS1115<br/>16-bit I2C ADC"]
+        ESP["ESP32 node<br/>1 Hz sampling, 60 s median,<br/>buffers 180 rows offline"]
+        DIV --> ADC
+        CLAMP --> ADC
+        ADC --> ESP
     end
 
     subgraph Cloud["Supabase"]
         DB[("readings<br/>append-only")]
-        CFG[("sensor_nodes<br/>calibration")]
-        FN["battery_capacity()<br/>coulomb count + OCV"]
-        CRON["pg_cron<br/>hourly thinning"]
+        CFG[("sensor_nodes<br/>calibration + pack config")]
+        FN["battery_capacity()<br/>coulomb count from<br/>a rested anchor"]
+        CRON["pg_cron<br/>hourly thinning,<br/>1 month retention"]
+        DB --> FN
+        CFG --> FN
+        CRON --> DB
     end
 
     subgraph Clients["Read-only clients"]
         WEB["Web dashboard<br/>Netlify"]
-        DESK["4in desk display<br/>ESP32 touch"]
+        DESK["4in touch desk display<br/>ESP32"]
     end
 
-    OTA["GitHub Releases<br/>signed firmware builds"]
+    OTA["GitHub Releases<br/>firmware builds"]
 
-    N1 & N2 & N3 -->|"HTTPS POST<br/>~1/min"| DB
-    DB --> FN
-    CFG --> FN
-    CRON --> DB
+    ESP -->|"HTTPS POST · ~1/min"| DB
+    CFG -->|"re-calibrate<br/>without a reflash"| ESP
+    OTA -.->|"pull OTA"| ESP
     FN --> WEB
     FN --> DESK
-    CFG -->|"calibration<br/>without a reflash"| N1
-    OTA -.->|"pull OTA"| N1
 ```
 
 ### How a reading gets made
