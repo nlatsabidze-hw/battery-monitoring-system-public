@@ -119,6 +119,14 @@ Each node samples at 1 Hz locally but does **not** send at 1 Hz. Three nodes at 
 - every send carries a few seconds of **jitter**, so three nodes that booted together do not stay in lockstep forever;
 - if WiFi drops, readings are **buffered on the node** (180 rows) and backfilled with their original timestamps on reconnect, so an outage leaves a gap in the network, not in the history.
 
+### Updating firmware without visiting the trucks
+
+A stacker battery lives in a corner of a warehouse, and the desk display sits on a desk — neither is somewhere you want to carry a laptop and a USB cable to for a one-line fix. So the devices update themselves.
+
+Pushing to the firmware folders triggers a GitHub Actions build, which compiles the sketch and publishes the `.bin` as a GitHub Release in a **second, deliberately public repository** — [`battery-monitoring-system-fw`](https://github.com/nlatsabidze-hw/battery-monitoring-system-fw). Each device holds that repository's name compiled in, polls the Releases API, compares the build number against its own, and pulls and flashes anything newer. The sensor nodes check hourly; the desk display checks every minute, because it is the one being iterated on.
+
+The split is the point. A device has no credentials and cannot authenticate, so whatever it downloads from must be publicly readable — but that is no reason to publish the source. Only compiled binaries and a version file go to the public release repository; the source stays private. This repository is the curated, human-readable copy of that source.
+
 ### Keeping a month of history in a free tier
 
 An hourly `pg_cron` job collapses everything older than about four hours into **true hourly means** — the hour is averaged and the mean is written onto the surviving row, rather than one sample being picked to stand for sixty — and drops anything over a month old. Recent detail stays at full 1-minute resolution, because that is the part anyone actually looks at.
