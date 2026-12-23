@@ -1896,7 +1896,14 @@ function boot(){
   document.getElementById("footNote").innerHTML =
     LIVE_MODE
     ? ""
-    : "Demo mode: numbers are simulated. To switch to live data, set <code>SUPABASE_URL</code> and <code>SUPABASE_KEY</code> at the top of the file and deploy to Netlify.";
+    /* The public demo is the first thing most visitors see, so this line is
+       written for them rather than for a developer: it says what they are
+       looking at, not how to reconfigure it. Setting SUPABASE_URL and
+       SUPABASE_KEY at the top of the file is what switches this page to live
+       data, and that belongs in the README. */
+    : "Demo mode \u2014 every number on this page is simulated, and the page talks to no backend at all. "
+    + "The real system runs on three electric stackers at Superior Laundry Equipment, where the same "
+    + "dashboard reads live measurements from ESP32 nodes on the batteries.";
 }
 boot();
 </script>
