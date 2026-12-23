@@ -1,0 +1,18 @@
+# Real credentials — NEVER commit these.
+# Copy the matching .example file and fill in real values locally.
+firmware/sensor-node/secrets.h
+dashboard/config.js
+.env
+.env.local
+
+# Build output
+build/
+dist/
+*.bin
+
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+.idea/
