@@ -142,7 +142,7 @@ There is no login. Every client — three ESP32 nodes, a desk display, and any b
 - **`readings` is append-only.** The public key has `SELECT` and `INSERT`, and nothing else — no `UPDATE`, no `DELETE`, no `TRUNCATE` (which RLS does not cover at all). A leaked key can add noise, which is visible and recoverable. It cannot rewrite or erase history, which would not be.
 - **Calibration is not writable.** `sensor_nodes` is readable — the dashboard needs the pack configuration to draw anything — but `UPDATE` is granted on exactly four columns: `fw_version`, `booted_at`, `rssi`, `status_at`, the status a node reports about itself. The divider ratio, the calibration factor, the clamp's mV/A, the pack chemistry and the rated capacity are not grantable to the public role, so a leaked key cannot quietly skew every future measurement in a way nobody would notice for months.
 - **Credentials never enter the repository.** WiFi and Supabase credentials live in a gitignored `secrets.h`, provisioned onto the node's NVS once and never compiled into a committed file. `secrets.example.h` is the template.
-- **Firmware is distributed, not exposed.** Nodes pull signed release builds from GitHub Releases; the source repository is separate from the binaries.
+- **Firmware is distributed, not exposed.** A device cannot authenticate, so its update endpoint has to be publicly readable — but only the compiled `.bin` and a version file go there, in a separate repository. The source is not published by the OTA pipeline.
 
 **Known gaps, stated honestly** — this is a pilot on an isolated warehouse network, and the following are open rather than solved:
 
