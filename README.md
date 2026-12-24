@@ -5,7 +5,7 @@ Live state-of-charge monitoring for warehouse stacker batteries — ESP32 sensor
 **Built and deployed as a working pilot at Superior Laundry Equipment (New York)**, monitoring three electric stackers in daily use.
 
 🔗 **[Live demo →](https://battery-monitoring-system-demo.netlify.app)** — the real dashboard, running on simulated data. No login, nothing to sign up for.
-🔧 **Full write-up with build photos** — _Hackster.io link coming_
+🔧 **Full write-up with build photos** — [Read it on Hackster.io](https://www.hackster.io/lnodari97/esp32-battery-monitoring-for-warehouse-forklifts-50eed6)
 
 ---
 
