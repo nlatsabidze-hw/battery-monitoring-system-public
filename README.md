@@ -177,6 +177,8 @@ ADS1115 `ADDR` tied to GND → address `0x48`.
 
 **Desk display** — E32R40T, an ESP32 with a 4.0" 480×320 resistive touch LCD, driven through TFT_eSPI.
 
+**Enclosures** — both are printed, and both are in [`hardware/`](hardware/) with renders and print notes: a vented, rib-sealed case for the nodes, and a wedge stand for the display so the screen tilts toward whoever is reading it. They were generated parametrically in Fusion from scripts rather than drawn by hand, which is what made a dozen fit iterations practical.
+
 ---
 
 ## Getting Started
