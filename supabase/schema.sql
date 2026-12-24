@@ -262,12 +262,13 @@ $$;
 -- ============================================================
 
 -- ------------------------------------------------------------
--- 6) thin_and_prune_readings — keep the free tier honest
+-- 6) thin_and_prune_readings — keep the history worth reading
 --
 --    Three nodes at one sample a minute is ~130k rows a month and
---    grows without end. Recent detail is what anyone actually looks
---    at, so: full 1-minute resolution for the last ~4 hours, true
---    hourly means before that, and nothing older than a month.
+--    grows without end, nearly all of it describing a battery that
+--    did not change. Recent detail is what anyone actually looks at,
+--    so: full 1-minute resolution for the last ~4 hours, true hourly
+--    means before that, and nothing older than a month.
 --
 --    "True" means the surviving row CARRIES the hour's mean — the
 --    hour is averaged first and then collapsed, rather than one

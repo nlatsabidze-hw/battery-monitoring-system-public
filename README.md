@@ -112,7 +112,7 @@ flowchart LR
 
 ### How a reading gets made
 
-Each node samples at 1 Hz locally but does **not** send at 1 Hz. Three nodes at one row a second is 7.8 million rows a month, which is both pointless and well past any free tier. Instead:
+Each node samples at 1 Hz locally but does **not** send at 1 Hz. Three nodes at one row a second is 7.8 million rows a month to describe three batteries that spend most of the day sitting still — almost none of it carrying any information. Sampling fast and reporting slowly is what keeps the history readable. Instead:
 
 - the node keeps a rolling 60-sample window and sends the **median**, not the mean, so a motor drawing 200 A for two seconds does not drag the reported voltage down;
 - it sends a **heartbeat** about once a minute when the pack is steady, and reports **immediately on a significant change** — a charger being plugged in should appear on the display now, not in fifty seconds;
@@ -123,11 +123,11 @@ Each node samples at 1 Hz locally but does **not** send at 1 Hz. Three nodes at 
 
 A stacker battery lives in a corner of a warehouse, and the desk display sits on a desk — neither is somewhere you want to carry a laptop and a USB cable to for a one-line fix. So the devices update themselves.
 
-Pushing to the firmware folders triggers a GitHub Actions build, which compiles the sketch and publishes the `.bin` as a GitHub Release in a **second, deliberately public repository** — [`battery-monitoring-system-fw`](https://github.com/nlatsabidze-hw/battery-monitoring-system-fw). Each device holds that repository's name compiled in, polls the Releases API, compares the build number against its own, and pulls and flashes anything newer. The sensor nodes check hourly; the desk display checks every minute, because it is the one being iterated on.
+Pushing to the firmware folders triggers a GitHub Actions build, which compiles the sketch and publishes the `.bin` as a GitHub Release in a **second, deliberately public repository** — [`battery-monitoring-system-fw`](https://github.com/nlatsabidze-hw/battery-monitoring-system-fw). Each device holds that repository's name compiled in, polls the Releases API, compares the build number against its own, and pulls and flashes anything newer. Every device checks hourly.
 
 The split is the point. A device has no credentials and cannot authenticate, so whatever it downloads from must be publicly readable — but that is no reason to publish the source. Only compiled binaries and a version file go to the public release repository; the source stays private. This repository is the curated, human-readable copy of that source.
 
-### Keeping a month of history in a free tier
+### Keeping a month of history at a resolution worth having
 
 An hourly `pg_cron` job collapses everything older than about four hours into **true hourly means** — the hour is averaged and the mean is written onto the surviving row, rather than one sample being picked to stand for sixty — and drops anything over a month old. Recent detail stays at full 1-minute resolution, because that is the part anyone actually looks at.
 
