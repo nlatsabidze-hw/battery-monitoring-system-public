@@ -190,7 +190,8 @@ ADS1115 `ADDR` tied to GND → address `0x48`.
 **Database**
 1. Create a Supabase project and enable the `pg_cron` extension.
 2. Run `supabase/schema.sql` in the SQL editor.
-3. Insert a row in `sensor_nodes` for each node: its MAC, the pack's nominal voltage, chemistry, rated capacity, and the divider ratio.
+3. Check the maths: `psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/schema_test.sql`. Fifteen assertions cover the OCV table and its per-block scaling, charge and discharge integration, the 70-minute gap that must not be bridged, both anchor kinds, the volts-only fallback and the clamp at rated capacity. It seeds its own packs in a transaction it rolls back, so it is safe against a live database.
+4. Insert a row in `sensor_nodes` for each node: its MAC, the pack's nominal voltage, chemistry, rated capacity, and the divider ratio.
 
 **Sensor node**
 1. Copy `firmware/sensor-node/secrets.example.h` → `secrets.h` and fill in WiFi and the Supabase URL and publishable key.

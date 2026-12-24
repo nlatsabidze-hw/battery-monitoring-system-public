@@ -13,6 +13,11 @@
 --  who opens the dashboard. So the key is treated as public, and
 --  the database is written so that a public key still cannot do
 --  any real damage: see the GRANTS section.
+--
+--  schema_test.sql holds fifteen assertions for soc_from_v() and
+--  battery_capacity() — the two functions every number on the
+--  dashboard and the desk display comes from. It seeds its own
+--  test packs and rolls the whole run back.
 -- ============================================================
 
 -- ------------------------------------------------------------
