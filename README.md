@@ -168,6 +168,10 @@ Each is tracked and none is hidden behind a claim the system does not meet.
 | YHDC HSTS30, 500 A split-core | clamps around the main cable without breaking the circuit |
 | Inline fuse | on the tap off the pack |
 
+![A node installed on a stacker battery, lid off](docs/node-installed-open.jpg)
+
+*A node on the pack with its lid off. Everything above is inside that box.*
+
 | ESP32 GPIO | Function |
 |---|---|
 | 21 | I²C SDA (ADS1115) |
