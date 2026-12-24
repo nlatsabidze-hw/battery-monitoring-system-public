@@ -17,6 +17,15 @@ The lid seats on a perimeter rib that locates it against the base, and is held b
 
 **The vent grid is not decoration.** The XL7015 buck is dropping 36 V to 5 V continuously, inside a closed box, in a warehouse with no air conditioning. The heat has to leave.
 
+Printed, populated, and installed:
+
+| | |
+|---|---|
+| ![Case open with the board inside](../docs/node-case-open.jpg) | ![Case closed](../docs/node-case-closed.jpg) |
+| The board stack screwed into the base | Closed, with the vent grid |
+| ![Installed on a battery](../docs/node-installed-open.jpg) | ![The battery with node and clamp](../docs/battery-with-node-and-clamp.jpg) |
+| On the pack, lid off | The finished install: node, clamp and tap |
+
 This case went through a lot of versions before this one — standard M3 mounts, side mounts, ribbed sides for stiffness, a seamless variant, a compact 50 × 70 without bosses, and an asymmetric 54 × 70 with different wall clearances left and right to clear the board stack. Being able to regenerate rather than redraw is what made that practical.
 
 ## Desk display
@@ -33,6 +42,11 @@ The base is a wedge, not a box. The display sits on a desk and is read at a glan
 ![Desk display front panel](desk-display-front-panel.png)
 
 The front panel is a bezel with the screen aperture, four M3 fixings into counterbored seats, and an inner step that the board registers against. The bezel is what turns an exposed PCB into something you would put on a desk on purpose.
+
+| | |
+|---|---|
+| ![The printed bezel](../docs/desk-display-panel-printed.jpg) | ![The assembled display](../docs/desk-display-assembled.jpg) |
+| The bezel, printed | Assembled — the wedge is the point |
 
 ## Printing
 
