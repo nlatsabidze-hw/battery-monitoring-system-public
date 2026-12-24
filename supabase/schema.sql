@@ -14,10 +14,11 @@
 --  the database is written so that a public key still cannot do
 --  any real damage: see the GRANTS section.
 --
---  schema_test.sql holds fifteen assertions for soc_from_v() and
+--  schema_test.sql holds the assertions for soc_from_v() and
 --  battery_capacity() — the two functions every number on the
---  dashboard and the desk display comes from. It seeds its own
---  test packs and rolls the whole run back.
+--  dashboard and the desk display comes from — and for the guards
+--  on the reading stream. It seeds its own test packs and rolls
+--  the whole run back.
 -- ============================================================
 
 -- ------------------------------------------------------------
@@ -70,6 +71,41 @@ create table if not exists public.readings (
 -- "latest reading per stacker" and every windowed query go through this
 create index if not exists readings_stacker_time_idx
   on public.readings (stacker_id, created_at desc);
+
+-- ------------------------------------------------------------
+--  Sanity guards on the reading stream
+--
+--  The publishable key is public by design, so anyone who reads the
+--  dashboard source can POST a reading. RLS already makes this table
+--  append-only — no history can be erased — but nothing stopped
+--  nonsense being added.
+--
+--  These reject the obviously-impossible at the database edge. They
+--  do not stop someone who posts plausible values; they do stop
+--  casual junk, and they catch a misconfigured node before its
+--  readings poison the capacity maths.
+--
+--  The bounds are deliberately wide. Real data spans 3.9-42.9 V and
+--  -2.5 to 14 A, and the Hall sensor is rated 500 A, so nothing
+--  legitimate comes near them.
+-- ------------------------------------------------------------
+alter table public.readings
+  add constraint readings_voltage_sane
+  check (voltage >= 0 and voltage <= 100);
+
+alter table public.readings
+  add constraint readings_current_sane
+  check (current is null or (current >= -600 and current <= 600));
+
+-- One node per truck. Always true, never enforced until now.
+alter table public.sensor_nodes
+  add constraint sensor_nodes_stacker_id_key unique (stacker_id);
+
+-- A reading must belong to a node that exists. No ON DELETE CASCADE:
+-- deleting a node must not become a way to delete a month of readings.
+alter table public.readings
+  add constraint readings_stacker_fk
+  foreign key (stacker_id) references public.sensor_nodes (stacker_id);
 
 -- Postgres stores created_at in UTC. The warehouse reads its own clock, and
 -- eyeballing raw rows in UTC caused enough confusion to be worth a column.

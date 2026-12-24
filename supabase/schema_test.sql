@@ -66,10 +66,10 @@ insert into sensor_nodes (mac, stacker_id, name, nominal_v, chemistry, capacity_
 select 'test:' || id, id, 'test pack ' || id, 36, 'lead', 625
 from (values (9901), (9902), (9903), (9904), (9905), (9906)) v(id);
 
--- t0 is two hours ago, so every row lands inside the function's 14-day window.
+-- t0 is three hours ago, so every row lands in the past and inside the function's 14-day window.
 -- Columns: stacker, volts, amps (+ into the pack), minutes after t0.
 insert into readings (stacker_id, voltage, current, created_at)
-select r.sid, r.v, r.c, now() - interval '2 hours' + make_interval(mins => r.m)
+select r.sid, r.v, r.c, now() - interval '3 hours' + make_interval(mins => r.m)
 from (values
   -- 9901  charging. Rest anchor at 50%, then +10 A measured an hour later.
   --       The trapezoid over that one hour is (0 + 10) / 2 * 1 h = 5 Ah.
@@ -98,10 +98,13 @@ from (values
   --       quietly reporting a coulomb count it never made.
   (9905, 36.30,   null,  0),
 
-  -- 9906  absurd charge current. The running total must clamp at the pack's
-  --       rated capacity instead of reporting more than it can hold.
+  -- 9906  sustained heavy charge. Two hours at 400 A is more than the pack
+  --       can hold, so the running total must clamp at the rated capacity
+  --       instead of reporting more. Readings stay an hour apart so every
+  --       gap is inside the 70-minute limit and all of it integrates.
   (9906, 36.30,    0.0,  0),
-  (9906, 40.00, 1000.0, 60)
+  (9906, 40.00,  400.0, 60),
+  (9906, 41.00,  400.0, 120)
 ) as r(sid, v, c, m);
 
 
@@ -140,6 +143,73 @@ select 'battery_capacity  9905 no clamp: and that estimate is the OCV table valu
 insert into t(name, want, got)
 select 'battery_capacity  9906 clamp: a count over capacity is held at the rating',
        '100', pct::text from battery_capacity() where stacker_id = 9906;
+
+
+-- ----------------------------------------------------------------------------
+--  The sanity guards on the reading stream.
+--
+--  The publishable key is public, so these constraints are the only thing
+--  between a curious stranger and nonsense in the capacity maths. Each case
+--  below tries an insert that must be refused, and one that must not be.
+-- ----------------------------------------------------------------------------
+do $guards$
+declare
+  ok boolean;
+begin
+  begin
+    insert into readings (stacker_id, voltage, current) values (9901, 36.5, -3.2);
+    ok := true;
+  exception when others then ok := false;
+  end;
+  insert into t(name, want, got) values
+    ('guard  an ordinary reading is still accepted', 'accepted',
+     case when ok then 'accepted' else 'refused' end);
+
+  begin
+    insert into readings (stacker_id, voltage, current) values (9901, 500, 0);
+    ok := false;
+  exception when check_violation then ok := true;
+  end;
+  insert into t(name, want, got) values
+    ('guard  500 V is refused', 'refused',
+     case when ok then 'refused' else 'accepted' end);
+
+  begin
+    insert into readings (stacker_id, voltage, current) values (9901, -12, 0);
+    ok := false;
+  exception when check_violation then ok := true;
+  end;
+  insert into t(name, want, got) values
+    ('guard  a negative voltage is refused', 'refused',
+     case when ok then 'refused' else 'accepted' end);
+
+  begin
+    insert into readings (stacker_id, voltage, current) values (9901, 36.5, 900);
+    ok := false;
+  exception when check_violation then ok := true;
+  end;
+  insert into t(name, want, got) values
+    ('guard  900 A is refused (the clamp is rated 500)', 'refused',
+     case when ok then 'refused' else 'accepted' end);
+
+  begin
+    insert into readings (stacker_id, voltage, current) values (4242, 36.5, 0);
+    ok := false;
+  exception when foreign_key_violation then ok := true;
+  end;
+  insert into t(name, want, got) values
+    ('guard  a reading for a truck that does not exist is refused', 'refused',
+     case when ok then 'refused' else 'accepted' end);
+
+  begin
+    insert into readings (stacker_id, voltage, current) values (9905, 36.5, null);
+    ok := true;
+  exception when others then ok := false;
+  end;
+  insert into t(name, want, got) values
+    ('guard  a volts-only node may still report no current', 'accepted',
+     case when ok then 'accepted' else 'refused' end);
+end $guards$;
 
 
 -- ----------------------------------------------------------------------------
