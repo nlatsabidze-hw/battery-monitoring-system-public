@@ -9,6 +9,8 @@ dashboard/config.js
 build/
 dist/
 *.bin
+__pycache__/
+*.py[cod]
 
 # OS / editor cruft
 .DS_Store
