@@ -51,3 +51,9 @@ The front panel is a bezel with the screen aperture, four M3 fixings into counte
 ## Printing
 
 Both parts print without supports in the orientation they are saved in. The sensor case plate is arranged so the lid's visible top face is against the build plate.
+
+![The sensor case print plate](sensor-node-case-print-plate.png)
+
+*`sensor-node-case-print-plate.stl` — both parts as they are laid out for printing.*
+
+All renders on this page are drawn directly from the mesh in the files beside them, so what you see is the geometry you would download.
