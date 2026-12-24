@@ -39,6 +39,10 @@ A two-part box, 76 × 92 × 28.5 mm. The base carries corner bosses that the boa
 
 **This is the one on the trucks.** Generation 1 was a good box and a bad fitting. Its screws go down through the lid into the base, which fastens the case to itself and to nothing else — fine on a bench, useless on a battery, where the thing has to stay put under a vehicle that runs all day.
 
+![Generation 1 held on with a cable tie](../docs/node-v1-cable-tied.jpg)
+
+*Generation 1 on a pack. A cable tie across the lid was the only attachment the design allowed: it covers the vents it crosses, it has to come off to open the box, and it is weaker than the case it holds.*
+
 Generation 2 moves the fixings out to four external ears with brass heat-set inserts, so the case bolts to the battery tray and the lid still comes off without disturbing the mounting. The lid's footprint grew 2 mm in each direction to cover them. The box itself barely changed — only how it holds on did.
 
 ![Generation 2 installed on a pack](../docs/node-installed-open.jpg)
