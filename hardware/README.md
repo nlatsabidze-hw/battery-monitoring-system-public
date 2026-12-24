@@ -90,6 +90,6 @@ Generation 2's ears need brass M3 heat-set inserts, pressed in with a soldering 
 
 ## About the renders
 
-The images here are produced by a short pure-Python rasteriser — no numpy on the machine that made them, and no slicer screenshot either. It reads the triangles out of the 3MF or STL, shades each face with a three-point light rig and a Blinn-Phong highlight, and resolves visibility with a per-pixel z-buffer.
+The images here are produced by a short pure-Python rasteriser, in [`render/`](render/), — no numpy on the machine that made them, and no slicer screenshot either. It reads the triangles out of the 3MF or STL, shades each face with a three-point light rig and a Blinn-Phong highlight, and resolves visibility with a per-pixel z-buffer.
 
 The z-buffer matters more than it sounds. An earlier version sorted whole triangles back-to-front, and the lid's large top face kept losing to the walls of the vent slots cut through it, so the slots came out as broken outlines. Depth has to be decided per pixel. Because the projection is orthographic, depth interpolates exactly linearly across a scanline, which keeps the inner loop cheap enough to run in plain Python.
