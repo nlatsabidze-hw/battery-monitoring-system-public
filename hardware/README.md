@@ -58,6 +58,13 @@ Generation 2 moves the fixings out to four external ears with brass heat-set ins
 | `desk-display-base.3mf` | the wedge stand |
 | `desk-display-front-panel.3mf` | the bezel |
 
+| | |
+|---|---|
+| ![The display assembled in CAD](desk-display-assembled-cad.png) | ![Exploded view](desk-display-exploded-cad.png) |
+| How it goes together | base ← board ← bezel |
+
+The bezel is shown in red only to separate it from the stand; both parts print in whatever you load.
+
 ![Desk display base](desk-display-base.png)
 
 The base is a wedge, not a box. The display is read at a glance from across a room, so the screen tilts toward the viewer instead of lying flat. The back wall carries the USB-C cutout, four bosses take the front panel, and the board drops into a recessed seat.
@@ -69,7 +76,7 @@ The front panel is a bezel with the screen aperture, four M3 fixings into counte
 | | |
 |---|---|
 | ![The printed bezel](../docs/desk-display-panel-printed.jpg) | ![Assembled](../docs/desk-display-assembled.jpg) |
-| The bezel, printed | Assembled — the wedge is the point |
+| The bezel, printed | Printed and assembled — compare with the CAD above |
 
 ---
 
