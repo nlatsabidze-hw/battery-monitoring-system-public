@@ -4,6 +4,9 @@
 [build]
   publish  = "dashboard"
   command  = ""
+  # Skip the deploy unless the page itself changed, so README, hardware and
+  # firmware commits do not spend a deploy.
+  ignore   = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- dashboard"
 
 [[headers]]
   for = "/*"
