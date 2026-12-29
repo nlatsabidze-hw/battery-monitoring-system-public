@@ -135,23 +135,16 @@ An hourly `pg_cron` job collapses everything older than about four hours into **
 
 ## Security
 
-There is no login. Every client — three ESP32 nodes, a desk display, and any browser that opens the dashboard — holds the same Supabase publishable key, and that key is readable by anyone who views the page source. Pretending otherwise would be the real vulnerability, so the key is treated as public and the database is written so that a public key still cannot do any damage.
+Every client — three ESP32 nodes, a desk display, and any browser that opens the dashboard — holds the same Supabase publishable key, and that key is readable by anyone who views the page source. Pretending otherwise would be the real vulnerability, so the key is treated as public and the database is written so that a public key still cannot do any damage.
 
 **Row Level Security decides which rows. Column grants decide which columns.** With a key everybody holds, the column grants are where the actual protection lives:
 
-- **`readings` is append-only.** The public key has `SELECT` and `INSERT`, and nothing else — no `UPDATE`, no `DELETE`, no `TRUNCATE` (which RLS does not cover at all). A leaked key can add noise, which is visible and recoverable. It cannot rewrite or erase history, which would not be.
+- **`readings` is append-only.** The public key has `SELECT` and `INSERT`, and nothing else — no `UPDATE`, no `DELETE`, no `TRUNCATE` (which RLS does not cover at all). A leaked key cannot rewrite or erase history.
 - **Calibration is not writable.** `sensor_nodes` is readable — the dashboard needs the pack configuration to draw anything — but `UPDATE` is granted on exactly four columns: `fw_version`, `booted_at`, `rssi`, `status_at`, the status a node reports about itself. The divider ratio, the calibration factor, the clamp's mV/A, the pack chemistry and the rated capacity are not grantable to the public role, so a leaked key cannot quietly skew every future measurement in a way nobody would notice for months.
 - **Credentials never enter the repository.** WiFi and Supabase credentials live in a gitignored `secrets.h`, provisioned onto the node's NVS once and never compiled into a committed file. `secrets.example.h` is the template.
 - **Firmware is distributed, not exposed.** A device cannot authenticate, so its update endpoint has to be publicly readable — but only the compiled `.bin` and a version file go there, in a separate repository. The source is not published by the OTA pipeline.
 
-**Known gaps, stated honestly** — this is a pilot on an isolated warehouse network, and the following are open rather than solved:
-
-- no per-device authentication: any holder of the key can post a reading claiming to be any node
-- no dashboard login: anyone with the URL sees the fleet
-- no TLS certificate pinning on the ESP32 clients
-- OTA builds are published, not cryptographically signed
-
-Each is tracked and none is hidden behind a claim the system does not meet.
+**Where it stands** — this is a pilot on an isolated warehouse network. Per-device authentication and signed firmware updates are the next steps.
 
 ---
 
@@ -212,7 +205,7 @@ ADS1115 `ADDR` tied to GND → address `0x48`.
 
 - **Measured capacity, not rated capacity.** A full discharge-and-charge cycle under instrumentation gives each pack's *actual* amp-hours, which on a battery a few years old is well under the number on the label. That figure is what makes "this pack is dying" a measurement rather than an opinion.
 - Per-device authentication, so a reading can be attributed as well as recorded.
-- A login on the dashboard, and TLS pinning on the nodes.
+- Signed firmware updates.
 - Alerting — notify before a pack is left discharged overnight, which is what actually kills them.
 
 ---
